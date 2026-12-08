@@ -1,0 +1,17 @@
+
+# ROS 2 / colcon
+/build/
+/install/
+/log/
+
+# Log di esecuzione
+/logs/
+
+# File temporanei e backup
+*.lock
+*.bak
+*_backup.sh
+
+# Cache Python
+__pycache__/
+*.pyc

@@ -1,0 +1,363 @@
+
+<?xml version="1.0"?>
+<sdf version="1.9">
+  <world name="robot_lab">
+
+    <!-- Physics -->
+    <physics name="default_physics" type="ignored">
+      <max_step_size>0.001</max_step_size>
+      <real_time_factor>1.0</real_time_factor>
+    </physics>
+
+    <!-- Plugins -->
+    <plugin filename="gz-sim-physics-system"
+            name="gz::sim::systems::Physics"/>
+
+    <plugin filename="gz-sim-user-commands-system"
+            name="gz::sim::systems::UserCommands"/>
+
+    <plugin filename="gz-sim-scene-broadcaster-system"
+            name="gz::sim::systems::SceneBroadcaster"/>
+
+    <plugin filename="gz-sim-sensors-system"
+            name="gz::sim::systems::Sensors">
+        <render_engine>ogre2</render_engine>
+    </plugin>
+
+    <!-- Lighting -->
+    <light name="sun" type="directional">
+      <pose>0 0 10 0 0 0</pose>
+      <direction>-0.5 0.5 -1</direction>
+      <diffuse>0.8 0.8 0.8 1</diffuse>
+      <specular>0.2 0.2 0.2 1</specular>
+    </light>
+
+    <!-- Ground -->
+    <model name="ground">
+      <static>true</static>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <plane>
+              <normal>0 0 1</normal>
+              <size>20 20</size>
+            </plane>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <plane>
+              <normal>0 0 1</normal>
+              <size>20 20</size>
+            </plane>
+          </geometry>
+          <material>
+            <ambient>0.7 0.7 0.7 1</ambient>
+            <diffuse>0.7 0.7 0.7 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- Obstacle 1 -->
+    <model name="obstacle_1">
+      <static>true</static>
+      <pose>2 0 0.5 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>1 1 1</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>1 1 1</size>
+            </box>
+          </geometry>
+        </visual>
+      </link>
+    </model>
+
+    <!-- Obstacle 2 -->
+    <model name="obstacle_2">
+      <static>true</static>
+      <pose>-2 2 0.5 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <box>
+              <size>1 1 1</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <box>
+              <size>1 1 1</size>
+            </box>
+          </geometry>
+        </visual>
+      </link>
+    </model>
+
+<!-- ROBOT DIFFERENZIALE -->
+<model name="mobile_robot">
+  <pose>0 0 0 0 0 0</pose>
+
+  <!-- Corpo principale -->
+  <link name="chassis">
+    <pose>0 0 0.18 0 0 0</pose>
+
+    <inertial>
+      <mass>5.0</mass>
+      <inertia>
+        <ixx>0.0487</ixx>
+        <iyy>0.0795</iyy>
+        <izz>0.1162</izz>
+        <ixy>0</ixy>
+        <ixz>0</ixz>
+        <iyz>0</iyz>
+      </inertia>
+    </inertial>
+
+    <collision name="chassis_collision">
+      <geometry>
+        <box>
+          <size>0.42 0.32 0.12</size>
+        </box>
+      </geometry>
+    </collision>
+
+    <visual name="chassis_visual">
+      <geometry>
+        <box>
+          <size>0.42 0.32 0.12</size>
+        </box>
+      </geometry>
+      <material>
+        <ambient>0.1 0.3 0.8 1</ambient>
+        <diffuse>0.1 0.3 0.8 1</diffuse>
+      </material>
+    </visual>
+
+    <!-- LiDAR -->
+    <sensor name="lidar" type="gpu_lidar">
+      <pose>0 0 0.12 0 0 0</pose>
+      <topic>/scan</topic>
+      <gz_frame_id>laser</gz_frame_id>
+      <update_rate>10</update_rate>
+      <visualize>true</visualize>
+
+      <lidar>
+        <scan>
+          <horizontal>
+            <samples>360</samples>
+            <resolution>1</resolution>
+            <min_angle>-3.14159</min_angle>
+            <max_angle>3.14159</max_angle>
+          </horizontal>
+        </scan>
+        <range>
+          <min>0.12</min>
+          <max>10.0</max>
+          <resolution>0.01</resolution>
+        </range>
+      </lidar>
+    </sensor>
+  </link>
+
+  <!-- Ruota sinistra -->
+  <link name="left_wheel">
+    <pose>0 0.19 0.08 1.5708 0 0</pose>
+    <inertial>
+      <mass>0.3</mass>
+      <inertia>
+        <ixx>0.00051</ixx>
+        <iyy>0.00096</iyy>
+        <izz>0.00051</izz>
+      </inertia>
+    </inertial>
+    <collision name="collision">
+      <geometry>
+        <cylinder>
+          <radius>0.08</radius>
+          <length>0.04</length>
+        </cylinder>
+      </geometry>
+    </collision>
+    <visual name="visual">
+      <geometry>
+        <cylinder>
+          <radius>0.08</radius>
+          <length>0.04</length>
+        </cylinder>
+      </geometry>
+    </visual>
+  </link>
+
+  <!-- Ruota destra -->
+  <link name="right_wheel">
+    <pose>0 -0.19 0.08 1.5708 0 0</pose>
+    <inertial>
+      <mass>0.3</mass>
+      <inertia>
+        <ixx>0.00051</ixx>
+        <iyy>0.00096</iyy>
+        <izz>0.00051</izz>
+      </inertia>
+    </inertial>
+    <collision name="collision">
+      <geometry>
+        <cylinder>
+          <radius>0.08</radius>
+          <length>0.04</length>
+        </cylinder>
+      </geometry>
+    </collision>
+    <visual name="visual">
+      <geometry>
+        <cylinder>
+          <radius>0.08</radius>
+          <length>0.04</length>
+        </cylinder>
+      </geometry>
+    </visual>
+  </link>
+
+  <!-- Ruota di supporto anteriore -->
+<link name="front_caster">
+  <pose>0.16 0 0.04 1.5708 0 0</pose>
+
+  <inertial>
+    <mass>0.1</mass>
+    <inertia>
+      <ixx>0.000041</ixx>
+      <iyy>0.000080</iyy>
+      <izz>0.000041</izz>
+    </inertia>
+  </inertial>
+
+  <collision name="collision">
+    <geometry>
+      <cylinder>
+        <radius>0.04</radius>
+        <length>0.025</length>
+      </cylinder>
+    </geometry>
+  </collision>
+
+  <visual name="visual">
+    <geometry>
+      <cylinder>
+        <radius>0.04</radius>
+        <length>0.025</length>
+      </cylinder>
+    </geometry>
+  </visual>
+</link>
+
+  <!-- Ruota di supporto posteriore -->
+  <link name="rear_caster">
+    <pose>-0.16 0 0.04 1.5708 0 0</pose>
+
+    <inertial>
+      <mass>0.1</mass>
+      <inertia>
+        <ixx>0.000041</ixx>
+        <iyy>0.000080</iyy>
+        <izz>0.000041</izz>
+      </inertia>
+    </inertial>
+
+    <collision name="collision">
+      <geometry>
+        <cylinder>
+          <radius>0.04</radius>
+          <length>0.025</length>
+        </cylinder>
+      </geometry>
+    </collision>
+
+    <visual name="visual">
+      <geometry>
+        <cylinder>
+          <radius>0.04</radius>
+          <length>0.025</length>
+        </cylinder>
+      </geometry>
+      <material>
+        <ambient>0.2 0.2 0.2 1</ambient>
+        <diffuse>0.2 0.2 0.2 1</diffuse>
+      </material>
+    </visual>
+  </link>
+
+  <!-- Giunti delle ruote -->
+  <joint name="left_wheel_joint" type="revolute">
+    <parent>chassis</parent>
+    <child>left_wheel</child>
+    <axis>
+      <xyz>0 0 -1</xyz>
+      <limit>
+        <effort>20</effort>
+        <velocity>20</velocity>
+      </limit>
+    </axis>
+  </joint>
+
+  <joint name="right_wheel_joint" type="revolute">
+    <parent>chassis</parent>
+    <child>right_wheel</child>
+    <axis>
+      <xyz>0 0 -1</xyz>
+      <limit>
+        <effort>20</effort>
+        <velocity>20</velocity>
+      </limit>
+    </axis>
+  </joint>
+
+  <joint name="front_caster_joint" type="revolute">
+  <parent>chassis</parent>
+  <child>front_caster</child>
+  <axis>
+    <xyz>0 0 -1</xyz>
+    <limit>
+      <effort>5</effort>
+      <velocity>20</velocity>
+    </limit>
+  </axis>
+</joint>
+
+  <!-- Giunto ruota di supporto -->
+  <joint name="rear_caster_joint" type="revolute">
+    <parent>chassis</parent>
+    <child>rear_caster</child>
+    <axis>
+      <xyz>0 0 -1</xyz>
+      <limit>
+        <effort>5</effort>
+        <velocity>20</velocity>
+      </limit>
+    </axis>
+  </joint>
+
+  <!-- Controllo differenziale -->
+  <plugin filename="gz-sim-diff-drive-system"
+          name="gz::sim::systems::DiffDrive">
+    <left_joint>left_wheel_joint</left_joint>
+    <right_joint>right_wheel_joint</right_joint>
+    <wheel_separation>0.38</wheel_separation>
+    <wheel_radius>0.08</wheel_radius>
+    <topic>/cmd_vel</topic>
+    <odom_topic>/model/mobile_robot/odometry</odom_topic>
+    <odom_publish_frequency>30</odom_publish_frequency>
+  </plugin>
+
+</model>
+
+  </world>
+</sdf>
